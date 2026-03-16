@@ -1,47 +1,16 @@
-import os
-
-from sqlalchemy import create_engine, Column, Integer, String
-from sqlalchemy.orm import sessionmaker, DeclarativeBase
-
-from passlib.hash import bcrypt
-from dotenv import load_dotenv
+from fastapi import FastAPI
+from pydantic import BaseModel
 
 
-load_dotenv()
+app = FastAPI()
 
-DATABASE_URL = os.getenv("AIVEN_MYSQL_REPODROP_AUTH_SERVICES")
+class UserCreate(BaseModel):
+    email: str
+    password: str
 
-engine = create_engine(DATABASE_URL, echo=True)
-
-SessionLocal = sessionmaker(
-    bind=engine,
-    autocommit=False,
-    autoflush=False
-)
-
-
-class Base(DeclarativeBase):
-    pass
-
-
-class User(Base):
-    __tablename__ = os.getenv("USERS_TABLE")
-
-    user_id = Column(Integer, primary_key=True, index=True)
-    mail = Column(String(255), unique=True, nullable=False)
-    hashed_password = Column(String(255), nullable=False)
-
-
-Base.metadata.create_all(bind=engine)
-
-
-db = SessionLocal()
-
-dummy_users = [
-    User(mail="alice@example.com", hashed_password="henrytheking"),
-    User(mail="bob@example.com", hashed_password="bobthecat"),
-]
-
-db.add_all(dummy_users)
-db.commit()
-db.close()
+@app.post("/register")
+async def register(user: UserCreate):
+    return {
+        "email" : user.email,
+        "status" : "recieved"
+    }
